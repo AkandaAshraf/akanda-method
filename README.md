@@ -1,0 +1,105 @@
+# The Akanda Method
+
+**Physics-inspired link prediction for social networks**, based on Newton's law
+of universal gravitation: node *centrality* plays the role of mass, and the
+*inverse of node-pair similarity* plays the role of distance.
+
+```
+Score(vi, vj) ∝ P(vi) · P(vj) / D(vi, vj)²
+```
+
+where `P` is a vertex centrality (degree, closeness or betweenness) and `D` is
+a dissimilarity — the shortest path length, or the inverse of a similarity
+score (Katz, AdamicAdar, Rooted PageRank, Matrix Forest Index, …). The
+attraction "force" between two nodes is used as the likelihood that a link
+forms between them, coupling **popularity** with **similarity** in a single
+predictor.
+
+This is a reference implementation of the method introduced in:
+
+> Akanda Wahid-Ul-Ashraf, Marcin Budka, Katarzyna Musial.
+> **How to predict social relationships — Physics-inspired approach to link
+> prediction.** *Physica A: Statistical Mechanics and its Applications* 523
+> (2019) 1110–1129. DOI: [10.1016/j.physa.2019.04.246](https://doi.org/10.1016/j.physa.2019.04.246)
+>
+> Earlier version: Wahid-Ul-Ashraf, Budka, Musial-Gabrys. *Newton's
+> gravitational law for link prediction in social networks.* COMPLEX NETWORKS
+> 2017. DOI: [10.1007/978-3-319-72150-7_8](https://doi.org/10.1007/978-3-319-72150-7_8)
+
+## Installation
+
+```bash
+pip install -e .            # from a clone of this repository
+```
+
+Requires Python ≥ 3.10, with `networkx`, `numpy`, `scipy`, `scikit-learn`.
+
+## Quick start
+
+```python
+import networkx as nx
+from akanda_method import akanda_score, rank_links
+
+G = nx.karate_club_graph()
+
+# Gravitational score for all unlinked pairs:
+# degree centrality as mass, inverse Matrix Forest Index as distance
+scores = akanda_score(G, centrality="degree", similarity="mfi")
+
+# Top-10 predicted links
+for (u, v), s in rank_links(scores)[:10]:
+    print(u, v, s)
+```
+
+Evaluating a predictor with a temporal train/test split and AUC-PR (the
+paper's protocol):
+
+```python
+from akanda_method import evaluate, temporal_split
+
+train_G, test_edges = temporal_split(timestamped_edges, ratio=0.5)
+result = evaluate(train_G, test_edges, centrality="degree", similarity="rpr", alpha=0.25)
+print(result.auc_pr, result.random_baseline)
+```
+
+See [examples/](examples/) for a full walkthrough and
+[docs/METHOD.md](docs/METHOD.md) for the precise formulas implemented.
+
+## What's included
+
+- **Centralities (mass):** degree (DC), closeness (CC), betweenness (BC)
+- **Similarities (inverse → distance):** Common Neighbours, Jaccard,
+  AdamicAdar, Preferential Attachment, Katz, Rooted PageRank, Average Commute
+  Time (plain and normalised), Laplacian pseudoinverse kernel, Local Path
+  Index, Leicht–Holme–Newman Global Index, Matrix Forest Index, shortest path
+- **Model:** the gravitational combination (Eq. 2 of the paper) for any
+  centrality × similarity pair — 50+ predictors
+- **Evaluation:** temporal splitting, AUC of the Precision–Recall curve,
+  random-predictor baseline
+- **Papers:** the complete LaTeX sources of both the Physica A article and the
+  COMPLEX NETWORKS 2017 conference paper, including all result tables and
+  figures, in [docs/paper/](docs/paper/)
+
+## Relation to other "gravity" link-prediction work
+
+As of 2026 this is, to the best of our knowledge, the first public implementation
+of the method. It should not be confused with other "gravity"-themed link
+prediction lines, which are unrelated methods:
+
+- *Gravity-Inspired Graph Autoencoders* (Salha et al., CIKM 2019) and
+  descendants — a gravity-inspired **decoder over learned GNN embeddings**;
+- Bastami et al., *A gravitation-based link prediction approach in social
+  networks* (Swarm Evo. Comp., 2019) — an independent heuristic using
+  community information;
+- econometric "gravity models" of trade networks (GDP × distance).
+
+The Akanda method instead applies Newton's law directly to **network-topological
+quantities**: vertex centrality as mass, inverse similarity as distance.
+
+## Citing
+
+If you use this code, please cite the Physica A paper above.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
