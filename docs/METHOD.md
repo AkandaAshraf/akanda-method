@@ -143,3 +143,38 @@ I = identity.
   improvement criterion (Inequality 18) on the most datasets.
 - ACTN standalone is the worst predictor but jumps ~40 ranks when combined
   with DC — the combination itself, not its parts, carries the signal.
+
+## 7. Reproducibility of the paper's exact numbers
+
+The original experiment code is lost; this package is a re-implementation from
+the paper text. The **qualitative findings are expected to reproduce**
+(combinations satisfying Inequality 18; the strong RPR+DC / MFI+DC / LGI+DC /
+DC+SP families; ACTN's rank jump when combined with DC). The **exact AUC values
+in Tables 2–13 are not expected to match to the printed precision**, because:
+
+1. **Split details** (largest factor). Five datasets are split "into two parts
+   with approximately equal number of edges" over unequal timespans; the exact
+   boundary event, tie-breaking between same-timestamp edges, and whether
+   multi-edges were counted per event or per pair when equalising the halves
+   are not specified in the paper. A different boundary changes both the
+   training graph and the positive set, and AUC-PR is sensitive to both.
+2. **Dataset snapshots.** The KONECT collection has been re-hosted since
+   2017–2019 (konect.uni-koblenz.de is defunct); current downloads may differ
+   slightly from the counts in Table 1.
+3. **Multi-edge handling.** `hypertext` and `MITContact` contain parallel
+   edges (density > 1 in Table 1). This implementation collapses to simple
+   graphs; where in the pipeline the original code collapsed (or whether
+   degrees counted multiplicities) is unknown.
+4. **AUC-PR estimator.** The paper used R's PRROC (continuous interpolation;
+   random baseline from an ensemble of 1000 random predictors); this package
+   uses scikit-learn's step-wise `precision_recall_curve` + `auc` and the
+   analytic prevalence as baseline. On identical scores the two estimators can
+   differ in the 2nd–3rd decimal place.
+5. **Library conventions.** The paper used igraph; documented conventions are
+   replicated (e.g. closeness's |V| substitute), but unstated defaults (e.g.
+   isolated-vertex treatment, tie ordering in ranked lists) may differ.
+6. **Deliberate deviations in this package** (documented above): ACT/ACTN
+   cross-component masking, the PsInLap signed square, edge weights ignored.
+
+Practical implication: a re-run on the paper's datasets should be compared at
+the level of *rankings and improvement patterns*, not decimal-exact AUC values.

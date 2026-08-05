@@ -28,11 +28,21 @@ This is a reference implementation of the method introduced in:
 
 ## Installation
 
+From a clone of this repository:
+
 ```bash
-pip install -e .            # from a clone of this repository
+pip install -e .            # development install
 ```
 
-Requires Python ≥ 3.10, with `networkx`, `numpy`, `scipy`, `scikit-learn`.
+or build a wheel and install that anywhere:
+
+```bash
+pip install build
+python -m build             # produces dist/akanda_method-0.1.0-py3-none-any.whl
+pip install dist/akanda_method-0.1.0-py3-none-any.whl
+```
+
+Requires Python ≥ 3.10; depends on `networkx`, `numpy`, `scikit-learn`.
 
 ## Quick start
 
@@ -79,6 +89,19 @@ See [examples/](examples/) for a full walkthrough and
 - **Papers:** the complete LaTeX sources of both the Physica A article and the
   COMPLEX NETWORKS 2017 conference paper, including all result tables and
   figures, in [docs/paper/](docs/paper/)
+
+## Reproducibility note
+
+This is a re-implementation from the paper text — the original experiment code
+is lost. Expect the paper's *qualitative* findings to reproduce (gravitational
+combinations outperforming standalone similarity measures, and the strong
+RPR+DC / MFI+DC / DC+shortest-path families), but not the exact AUC values of
+Tables 2–13: the precise temporal split boundaries, multi-edge handling,
+dataset snapshots, and the AUC-PR estimator (R's PRROC vs. scikit-learn) all
+differ in unrecoverable details. See
+[docs/METHOD.md §7](docs/METHOD.md#7-reproducibility-of-the-papers-exact-numbers)
+for the full assessment. Compare re-runs at the level of rankings and
+improvement patterns, not decimal-exact AUCs.
 
 ## Relation to other "gravity" link-prediction work
 
