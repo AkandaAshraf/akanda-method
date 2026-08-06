@@ -32,6 +32,45 @@ This is a reference implementation of the method introduced in:
 > similarity to augment graphs fed to GCNs (see
 > [examples/gcn_augmentation_demo.py](examples/gcn_augmentation_demo.py)).
 
+This work comes from the author's PhD research at Bournemouth University,
+supervised by the papers' co-authors **Marcin Budka** and **Katarzyna
+Musial** — see [Acknowledgements](#acknowledgements).
+
+## Key findings
+
+Everything below was produced with this repository (full tables in
+[benchmarks/](benchmarks/) and [docs/USAGE.md](docs/USAGE.md)):
+
+1. **First public implementation.** As of 2026, no other implementation of
+   the method existed — on GitHub, PyPI, CRAN, or in any link-prediction
+   library. This repository is the reference implementation.
+2. **The method holds up on data that did not exist when the papers were
+   written.** On TGB's tgbl-flight benchmark (16.7k airports, 2019–2022,
+   138.5M candidate pairs per predictor, evaluated on a laptop GPU),
+   `DC1*DC2*RPR0.25^2` is the best predictor at **31.7× the random
+   baseline**, beating standalone RPR (22.4×). Same pattern on a modern
+   email network (10.6×) and the karate club (6.6×).
+3. **Even the papers' negative results replicate**: the Katz combination
+   fails to beat standalone Katz on every new dataset — exactly as
+   Section 5.1.1 of the Physica A paper reported. Selective replication of
+   this kind is stronger evidence than uniform improvement would be.
+4. **The GCN-augmentation companion paper works on real data**: on Cora,
+   the RPR-augmented graph representative significantly outperforms the
+   original GCN (0.8089 vs 0.8004, paired t(9) = 2.88, p < 0.05), and the
+   paper's proposed validation-based threshold selection recovers the
+   optimal configuration automatically.
+5. **The distance exponent is a per-network property — and the physical
+   square is optimal essentially nowhere.** Answering the Physica A
+   paper's own open question (§6), a six-dataset study of
+   `Score = DC·DC·sⁿ` finds interior optima from n ≈ 1–1.5 (hub-dominated,
+   weakly clustered networks: bitcoin-otc, CollegeMsg) to n ≈ 3.5–5.5
+   (strongly clustered ones: email, flight, karate), with gains over n = 2
+   of up to +20–81% AUC-PR. Optimal n correlates with the clustering
+   coefficient (Spearman ρ ≈ 0.89 for MFI) — the exponent is precisely the
+   popularity-vs-similarity balance, and it is learnable from data exactly
+   as the paper conjectured. Study and caveats:
+   [benchmarks/gravity-exponent-study.md](benchmarks/gravity-exponent-study.md).
+
 ## Installation
 
 From a clone of this repository:
@@ -169,6 +208,16 @@ prediction lines, which are unrelated methods:
 
 The Akanda method instead applies Newton's law directly to **network-topological
 quantities**: vertex centrality as mass, inverse similarity as distance.
+
+## Acknowledgements
+
+The Akanda method and the papers underpinning this repository are the
+product of the author's PhD research, **funded by Bournemouth University**
+and carried out there under the supervision of **Marcin Budka** and
+**Katarzyna Musial**, who are co-authors of all three papers. The method,
+its evaluation methodology, and the ideas explored in this repository's
+experiments build directly on that joint work, their guidance, and the
+university's support.
 
 ## Citing
 
