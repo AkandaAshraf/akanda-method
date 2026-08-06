@@ -25,6 +25,12 @@ This is a reference implementation of the method introduced in:
 > Earlier version: Wahid-Ul-Ashraf, Budka, Musial-Gabrys. *Newton's
 > gravitational law for link prediction in social networks.* COMPLEX NETWORKS
 > 2017. DOI: [10.1007/978-3-319-72150-7_8](https://doi.org/10.1007/978-3-319-72150-7_8)
+>
+> Companion application: Wahid-Ul-Ashraf, Budka, Musial. *Simulation and
+> Augmentation of Social Networks for Building Deep Learning Models.*
+> [arXiv:1905.09087](https://arxiv.org/abs/1905.09087) — uses the gravity
+> similarity to augment graphs fed to GCNs (see
+> [examples/gcn_augmentation_demo.py](examples/gcn_augmentation_demo.py)).
 
 ## Installation
 
