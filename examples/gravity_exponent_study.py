@@ -158,8 +158,8 @@ def get_xp(use_gpu):
     return np
 
 
-def sweep_curve(train_G, test_edges, exponents, use_gpu):
-    """AUC-PR per (measure, n) for DC*DC*s^n over all unlinked pairs."""
+def _prepare(train_G, test_edges, use_gpu):
+    """Shared setup: (xp, A, cand mask, host y_true, mass-on-candidates)."""
     xp = get_xp(use_gpu)
     H = simple_graph(train_G)
     nodes, idx = node_index(H)
@@ -181,22 +181,43 @@ def sweep_curve(train_G, test_edges, exponents, use_gpu):
         P[i, j] = True
     y_true = xp.asarray(P)[cand]
     y_true = y_true.get() if hasattr(y_true, "get") else y_true
-    if not y_true.any():
-        return None, 0.0
 
     deg = A.sum(1)
     mass = (deg[:, None] * deg[None, :])[cand]
+    return xp, A, cand, y_true, mass
+
+
+def _auc_pr(y_true, y):
+    y = y.get() if hasattr(y, "get") else y
+    y = np.nan_to_num(y, posinf=0.0, neginf=0.0)
+    precision, recall, _ = precision_recall_curve(y_true, y)
+    return float(auc(recall, precision))
+
+
+def sweep_curve(train_G, test_edges, exponents, use_gpu):
+    """AUC-PR per (measure, n) for DC*DC*s^n over all unlinked pairs."""
+    xp, A, cand, y_true, mass = _prepare(train_G, test_edges, use_gpu)
+    if not y_true.any():
+        return None, 0.0
     out = {}
     for mname, func in MEASURES.items():
         S = func(xp, A)[cand]
         for expo in exponents:
-            y = mass * S**expo
-            y = y.get() if hasattr(y, "get") else y
-            y = np.nan_to_num(y, posinf=0.0, neginf=0.0)
-            precision, recall, _ = precision_recall_curve(y_true, y)
-            out[(mname, expo)] = float(auc(recall, precision))
+            out[(mname, expo)] = _auc_pr(y_true, mass * S**expo)
         del S
     return out, float(y_true.mean())
+
+
+def baseline_curve(train_G, test_edges, use_gpu):
+    """Family-endpoint baselines: PA (n=0, mass only) and standalone s
+    (the n -> infinity limit)."""
+    xp, A, cand, y_true, mass = _prepare(train_G, test_edges, use_gpu)
+    if not y_true.any():
+        return None
+    out = {"pa": _auc_pr(y_true, mass)}
+    for mname, func in MEASURES.items():
+        out[f"{mname}_alone"] = _auc_pr(y_true, func(xp, A)[cand])
+    return out
 
 
 def net_stats(G):
@@ -235,7 +256,11 @@ def main():
     for name in args.datasets:
         loader, genre, exponents, use_gpu = DATASETS[name]
         done_key = f"{name}|done"
-        if state["cells"].get(done_key) is True:  # skip-strings retry
+        tags = ([f"seed{s}" for s in range(10)] if name == "karate"
+                else [f"r{r}" for r in RATIOS])
+        sweep_needed = state["cells"].get(done_key) is not True
+        base_needed = any(f"{name}|{t}|base" not in state["cells"] for t in tags)
+        if not sweep_needed and not base_needed:
             print(f"{name}: checkpointed, skipping")
             continue
         print(f"== {name} ({genre}) ==")
@@ -244,11 +269,9 @@ def main():
             if name == "karate":
                 splits = [holdout_split(nx.karate_club_graph(), 0.2, seed=s)
                           for s in range(10)]
-                tags = [f"seed{s}" for s in range(10)]
             else:
                 events = loader()
                 splits = [temporal_split(events, ratio=r) for r in RATIOS]
-                tags = [f"r{r}" for r in RATIOS]
         except Exception as exc:
             print(f"  SKIPPED (load failed: {type(exc).__name__}: {exc})")
             state["cells"][done_key] = f"skipped: {exc}"
@@ -258,14 +281,21 @@ def main():
         state["stats"][name] = {**net_stats(splits[0][0]), "genre": genre}
         for (train_G, test_edges), tag in zip(splits, tags):
             cell_key = f"{name}|{tag}"
-            if cell_key in state["cells"]:
-                continue
-            curve, baseline = sweep_curve(train_G, test_edges, exponents, use_gpu)
-            state["cells"][cell_key] = (
-                {f"{m}|{e}": v for (m, e), v in curve.items()} if curve else None)
-            state["baselines"][cell_key] = baseline
-            save()
-            print(f"  {tag}: done ({time.perf_counter() - t0:.0f}s elapsed)")
+            if cell_key not in state["cells"]:
+                curve, baseline = sweep_curve(
+                    train_G, test_edges, exponents, use_gpu)
+                state["cells"][cell_key] = (
+                    {f"{m}|{e}": v for (m, e), v in curve.items()}
+                    if curve else None)
+                state["baselines"][cell_key] = baseline
+                save()
+                print(f"  {tag}: done ({time.perf_counter() - t0:.0f}s elapsed)")
+            if f"{cell_key}|base" not in state["cells"]:
+                state["cells"][f"{cell_key}|base"] = baseline_curve(
+                    train_G, test_edges, use_gpu)
+                save()
+                print(f"  {tag} baselines: done "
+                      f"({time.perf_counter() - t0:.0f}s elapsed)")
         state["cells"][done_key] = True
         save()
 
@@ -281,10 +311,16 @@ def main():
     summary = []
     for name in DATASETS:
         cells = [v for k, v in state["cells"].items()
-                 if k.startswith(f"{name}|") and isinstance(v, dict)]
+                 if k.startswith(f"{name}|") and not k.endswith("|base")
+                 and isinstance(v, dict)]
+        bases = [v for k, v in state["cells"].items()
+                 if k.startswith(f"{name}|") and k.endswith("|base")
+                 and isinstance(v, dict)]
         if not cells:
             continue
         st = state["stats"].get(name, {})
+        pa = (round(float(np.mean([b["pa"] for b in bases])), 4)
+              if bases else None)
         for mname in MEASURES:
             grids = {}
             for c in cells:
@@ -294,23 +330,27 @@ def main():
                         grids.setdefault(float(e), []).append(v)
             mean_curve = {e: float(np.mean(v)) for e, v in sorted(grids.items())}
             best_n = max(mean_curve, key=mean_curve.get)
+            alone = (round(float(np.mean([b[f"{mname}_alone"] for b in bases])), 4)
+                     if bases else None)
             summary.append({
                 "dataset": name, "measure": mname, **st,
-                "best_n": best_n,
+                "best_n": best_n, "pa": pa, "alone": alone,
                 "auc_n2": round(mean_curve.get(2.0, float("nan")), 4),
                 "auc_best": round(mean_curve[best_n], 4),
                 "curve": {str(e): round(v, 4) for e, v in mean_curve.items()},
             })
-    lines += ["| dataset | genre | nodes | clustering | avg path | deg het "
-              "| measure | best n | AUC n=2 | AUC best | gain |",
-              "|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines += ["| dataset | genre | nodes | clustering | deg het | measure "
+              "| PA (n=0) | AUC n=2 | AUC best | best n | s alone (n=inf) "
+              "| gain vs n=2 |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in summary:
         gain = (r["auc_best"] / r["auc_n2"] - 1) * 100 if r["auc_n2"] else 0
         lines.append(
             f"| {r['dataset']} | {r.get('genre','')} | {r.get('nodes','')} "
-            f"| {r.get('clustering','')} | {r.get('avg_path','')} "
-            f"| {r.get('deg_het','')} | {r['measure']} | **{r['best_n']:g}** "
-            f"| {r['auc_n2']} | {r['auc_best']} | {gain:+.1f}% |")
+            f"| {r.get('clustering','')} | {r.get('deg_het','')} "
+            f"| {r['measure']} | {r['pa']} | {r['auc_n2']} "
+            f"| **{r['auc_best']}** | **{r['best_n']:g}** | {r['alone']} "
+            f"| {gain:+.1f}% |")
     lines += ["", "## Full mean curves", ""]
     for r in summary:
         lines.append(f"- **{r['dataset']} / {r['measure']}**: " + ", ".join(

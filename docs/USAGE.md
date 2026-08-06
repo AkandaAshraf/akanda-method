@@ -271,9 +271,10 @@ Full table: [../benchmarks/gcn-augmentation-cora.md](../benchmarks/gcn-augmentat
 Follow-ups to both papers' stated future directions are also implemented and
 measured: validation-based threshold selection and a depth sweep
 ([../benchmarks/gcn-future-directions.md](../benchmarks/gcn-future-directions.md)),
-and the optimal distance exponent of the gravity formula — on
-email-Eu-core the best order is **n = 4, not the physical n = 2**
-([../benchmarks/gravity-exponent.md](../benchmarks/gravity-exponent.md)).
+and the optimal distance exponent of the gravity formula — a six-dataset
+study confirming the paper's §6 conjecture: the optimal order is a
+**per-network property (n ≈ 1–5.5), guided by the clustering coefficient**
+([../benchmarks/gravity-exponent-study.md](../benchmarks/gravity-exponent-study.md)).
 
 **Consistent pattern across all three datasets** — and it mirrors the paper's
 findings on data that did not exist when the paper was written: the

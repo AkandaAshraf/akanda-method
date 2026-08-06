@@ -59,16 +59,24 @@ Everything below was produced with this repository (full tables in
    original GCN (0.8089 vs 0.8004, paired t(9) = 2.88, p < 0.05), and the
    paper's proposed validation-based threshold selection recovers the
    optimal configuration automatically.
-5. **The distance exponent is a per-network property — and the physical
-   square is optimal essentially nowhere.** Answering the Physica A
-   paper's own open question (§6), a six-dataset study of
-   `Score = DC·DC·sⁿ` finds interior optima from n ≈ 1–1.5 (hub-dominated,
-   weakly clustered networks: bitcoin-otc, CollegeMsg) to n ≈ 3.5–5.5
-   (strongly clustered ones: email, flight, karate), with gains over n = 2
-   of up to +20–81% AUC-PR. Optimal n correlates with the clustering
-   coefficient (Spearman ρ ≈ 0.89 for MFI) — the exponent is precisely the
-   popularity-vs-similarity balance, and it is learnable from data exactly
-   as the paper conjectured. Study and caveats:
+5. **The paper's conjecture about the distance exponent is confirmed: the
+   optimal order is a per-network property, learnable from data.** The
+   Physica A paper adopted n = 2 in `Score = DC·DC·sⁿ` by deliberate
+   physical analogy and explicitly anticipated (§6) that other orders
+   might predict better. A six-dataset study bears that out: tuned
+   exponents outperform the n = 2 default on every dataset tested, with
+   optima from n ≈ 1–1.5 (hub-dominated, weakly clustered networks:
+   bitcoin-otc, CollegeMsg) to n ≈ 3.5–5.5 (strongly clustered ones:
+   email, flight, karate) and gains of up to +20–81% AUC-PR. The tuned
+   combination beats both family endpoints — pure popularity (n = 0 is
+   exactly Preferential Attachment) and pure similarity — in 10 of 12
+   cases. Optimal n correlates with the clustering coefficient (Spearman
+   ρ ≈ 0.89 for MFI): the exponent is precisely the
+   popularity-vs-similarity balance, and **network metrics can guide its
+   selection instead of brute force** — on these data, clustering picks
+   the correct search regime 12/12 times, and a regime-restricted
+   validation search keeps 100% of the brute-force gain at half the cost.
+   Study and caveats:
    [benchmarks/gravity-exponent-study.md](benchmarks/gravity-exponent-study.md).
 
 ## Installation

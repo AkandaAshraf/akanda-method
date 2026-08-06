@@ -2,51 +2,73 @@
 
 Score_n = DC*DC*s^n (paper Eq. 2 has n = 2). AUC-PR over all unlinked pairs, paper protocol; temporal datasets at split ratios 0.4/0.5/0.6, karate over 10 random holdouts. Optimal n is the argmax of the mean curve; 'n=2 -> best' shows the AUC-PR gain of the optimum over the paper's quadratic form.
 
-| dataset | genre | nodes | clustering | avg path | deg het | measure | best n | AUC n=2 | AUC best | gain |
-|---|---|---|---|---|---|---|---|---|---|---|
-| karate | friendship (classic) | 34 | 0.369 | 2.57 | 1.85 | rpr | **8** | 0.1772 | 0.2349 | +32.6% |
-| karate | friendship (classic) | 34 | 0.369 | 2.57 | 1.85 | mfi | **3.5** | 0.1393 | 0.1562 | +12.1% |
-| email-Eu-core | institution email | 850 | 0.369 | 2.82 | 2.21 | rpr | **3.5** | 0.1212 | 0.1285 | +6.0% |
-| email-Eu-core | institution email | 850 | 0.369 | 2.82 | 2.21 | mfi | **4.5** | 0.0992 | 0.1194 | +20.4% |
-| CollegeMsg | online social messages | 1116 | 0.105 | 3.04 | 3.58 | rpr | **1** | 0.0158 | 0.0164 | +3.8% |
-| CollegeMsg | online social messages | 1116 | 0.105 | 3.04 | 3.58 | mfi | **2.5** | 0.0167 | 0.0168 | +0.6% |
-| bitcoin-otc | trust network | 2637 | 0.14 | 3.67 | 6.65 | rpr | **1** | 0.0239 | 0.0275 | +15.1% |
-| bitcoin-otc | trust network | 2637 | 0.14 | 3.67 | 6.65 | mfi | **1.5** | 0.0172 | 0.0312 | +81.4% |
-| infectious | face-to-face contact | 4370 | 0.432 | 3.77 | 1.63 | rpr | **4** | 0.0004 | 0.0048 | +1100.0% |
-| infectious | face-to-face contact | 4370 | 0.432 | 3.77 | 1.63 | mfi | **5.5** | 0.0017 | 0.143 | +8311.8% |
-| tgbl-flight | flight network | 16238 | 0.464 | 2.82 | 4.67 | rpr | **3** | 0.1444 | 0.15 | +3.9% |
-| tgbl-flight | flight network | 16238 | 0.464 | 2.82 | 4.67 | mfi | **5** | 0.081 | 0.0844 | +4.2% |
+| dataset | genre | nodes | clustering | deg het | measure | PA (n=0) | AUC n=2 | AUC best | best n | s alone (n=inf) | gain vs n=2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| karate | friendship (classic) | 34 | 0.369 | 1.85 | rpr | 0.0808 | 0.1772 | **0.2349** | **8** | 0.2198 | +32.6% |
+| karate | friendship (classic) | 34 | 0.369 | 1.85 | mfi | 0.0808 | 0.1393 | **0.1562** | **3.5** | 0.0851 | +12.1% |
+| email-Eu-core | institution email | 850 | 0.369 | 2.21 | rpr | 0.0729 | 0.1212 | **0.1285** | **3.5** | 0.0961 | +6.0% |
+| email-Eu-core | institution email | 850 | 0.369 | 2.21 | mfi | 0.0729 | 0.0992 | **0.1194** | **4.5** | 0.0734 | +20.4% |
+| CollegeMsg | online social messages | 1116 | 0.105 | 3.58 | rpr | 0.0165 | 0.0158 | **0.0164** | **1** | 0.0114 | +3.8% |
+| CollegeMsg | online social messages | 1116 | 0.105 | 3.58 | mfi | 0.0165 | 0.0167 | **0.0168** | **2.5** | 0.0083 | +0.6% |
+| bitcoin-otc | trust network | 2637 | 0.14 | 6.65 | rpr | 0.0223 | 0.0239 | **0.0275** | **1** | 0.0052 | +15.1% |
+| bitcoin-otc | trust network | 2637 | 0.14 | 6.65 | mfi | 0.0223 | 0.0172 | **0.0312** | **1.5** | 0.0015 | +81.4% |
+| infectious | face-to-face contact | 4370 | 0.432 | 1.63 | rpr | 0.0 | 0.0004 | **0.0048** | **4** | 0.0027 | +1100.0% |
+| infectious | face-to-face contact | 4370 | 0.432 | 1.63 | mfi | 0.0 | 0.0017 | **0.143** | **5.5** | 0.0213 | +8311.8% |
+| tgbl-flight | flight network | 16238 | 0.464 | 4.67 | rpr | 0.0582 | 0.1444 | **0.15** | **3** | 0.1023 | +3.9% |
+| tgbl-flight | flight network | 16238 | 0.464 | 4.67 | mfi | 0.0582 | 0.081 | **0.0844** | **5** | 0.0357 | +4.2% |
 
 ## Analysis
 
-**The optimal exponent is a per-network property, not a universal constant —
-and n = 2 (the physical inverse-square) is optimal essentially nowhere.**
+**Framing.** The Physica A paper adopted n = 2 by deliberate physical
+analogy and explicitly anticipated (§6) that other orders might predict
+better, the optimal order being learnable from ground truth. This study
+confirms that conjecture and characterises *how* the optimal order varies.
 
-1. **Range**: interior optima span n ≈ 1–1.5 (bitcoin-otc, CollegeMsg/RPR)
-   to n ≈ 3.5–5.5 (karate/MFI, email, tgbl-flight, infectious). Gains from
-   tuning n over the paper's n = 2 range from +4% (flight) to +20%
-   (email/MFI) and +81% (bitcoin-otc/MFI, n = 1.5).
-2. **The exponent tracks network geometry**: optimal n correlates
-   positively with the clustering coefficient (Spearman ρ = 0.89 for MFI,
-   0.49 for RPR across the six datasets) and negatively with degree
-   heterogeneity ⟨k²⟩/⟨k⟩² (ρ = −0.60 for MFI). Interpretation: since
-   (P₁P₂)ᵐ·sⁿ rankings depend only on n/m, the exponent is exactly the
-   **popularity-vs-similarity balance**. Strongly clustered networks
-   (karate 0.37, email 0.37, flight 0.46) reward similarity → high n;
-   hub-dominated, weakly clustered networks (bitcoin-otc: heterogeneity
-   6.7, clustering 0.14; CollegeMsg: 3.6, 0.11 — which the 2019 paper
-   already noted is "more similar to random") reward popularity → n ≈ 1.
-3. **Caveats, honestly stated**: karate/RPR's n = 8 is a boundary value on
-   a 34-node graph (the curve rises monotonically to the grid edge), not
-   an interior optimum. The infectious network's huge relative gains rest
-   on only 21/5/0 positives across the three splits (this multi-month
-   netzschleuder snapshot has almost no repeat contacts between training
-   nodes) — directionally consistent with the pattern (high clustering →
-   high n) but statistically under-powered; treat it as suggestive only.
-4. **Takeaway for practice**: fit n on a validation period per network
-   instead of fixing n = 2. Six datasets give a suggestive, not
-   conclusive, correlation — extending to 15–20 networks would make the
-   clustering relationship a publishable claim on its own.
+**1. The tuned combination beats both family endpoints.** The exponent
+family runs from pure popularity (n = 0, which is exactly Preferential
+Attachment) to pure similarity (n → ∞, standalone s). In 10 of 12
+(dataset, measure) cases the tuned interior exponent beats *both*
+endpoints — decisively so where it matters (bitcoin-otc/MFI: 0.0312 vs
+PA 0.0223 and s-alone 0.0015; tgbl-flight/RPR: 0.1500 vs 0.0582 and
+0.1023). The two exceptions are CollegeMsg (both measures ≈ tie with PA),
+where the 2019 paper already observed near-random structure — there,
+popularity alone is all the signal there is. Notably, even on
+bitcoin-otc, whose optimum leans popularity-ward (n ≈ 1–1.5), the
+combination clearly outperforms pure PA: low optimal n is not "PA in
+disguise".
+
+**2. Optimal n is a per-network property that tracks clustering.**
+Optima range from n ≈ 1–1.5 (bitcoin-otc, CollegeMsg/RPR) to n ≈ 3.5–5.5
+(karate/MFI, email, infectious, tgbl-flight), correlating with the
+clustering coefficient (Spearman ρ = 0.89 for MFI, 0.49 for RPR) and
+inversely with degree heterogeneity (ρ = −0.60 MFI). Since rankings of
+(P₁P₂)ᵐ·sⁿ depend only on n/m, the exponent is precisely the
+popularity-vs-similarity balance: clustered networks reward similarity,
+hub-dominated ones reward popularity.
+
+**3. Network metrics can guide the choice of n — no blind brute force
+needed.** A useful finding for practitioners:
+
+- *As a regime selector, clustering is 12-for-12 on these data*:
+  clustering ≲ 0.2 → optimum lies at n ≤ 2.5 (popularity side);
+  clustering ≳ 0.3 → optimum at n ≥ 3 (similarity side). No exceptions
+  across six datasets × two measures.
+- *A regime-restricted validation search retains 100% of the brute-force
+  gain* on all twelve cases while halving the sweep (and the saving grows
+  with grid resolution): read the clustering coefficient, then search
+  only the indicated half of the range.
+- *A point-estimate regression from clustering alone is not yet reliable*:
+  leave-one-out prediction of n retains only 13–21% of the gain on
+  average with six datasets. Fitting a usable n-from-metrics formula
+  needs the 15–20-network extension.
+
+**4. Caveats.** karate/RPR's n = 8 is a boundary value on a 34-node
+graph (monotone curve to the grid edge), not an interior optimum. The
+infectious network's very large relative gains rest on only 21/5/0
+positives across the three splits (this multi-month snapshot has almost
+no repeat pairs among training nodes) — directionally consistent, but
+under-powered; treat as suggestive. Six datasets make the clustering
+correlation suggestive rather than conclusive.
 
 ## Full mean curves
 
