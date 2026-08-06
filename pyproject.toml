@@ -33,6 +33,10 @@ dependencies = [
     "scikit-learn>=1.3",
 ]
 
+[project.urls]
+"Journal paper (Physica A 2019)" = "https://doi.org/10.1016/j.physa.2019.04.246"
+"Conference paper (COMPLEX NETWORKS 2017)" = "https://doi.org/10.1007/978-3-319-72150-7_8"
+
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
 gpu = ["cupy-cuda12x>=13"]

@@ -38,8 +38,8 @@ or build a wheel and install that anywhere:
 
 ```bash
 pip install build
-python -m build             # produces dist/akanda_method-0.1.0-py3-none-any.whl
-pip install dist/akanda_method-0.1.0-py3-none-any.whl
+python -m build             # produces dist/akanda_method-<version>-py3-none-any.whl
+pip install dist/akanda_method-*.whl
 ```
 
 Requires Python ≥ 3.10; depends on `networkx`, `numpy`, `scikit-learn`.
@@ -67,13 +67,16 @@ paper's protocol):
 ```python
 from akanda_method import evaluate, temporal_split
 
+# timestamped_edges: any iterable of (u, v, timestamp) tuples
 train_G, test_edges = temporal_split(timestamped_edges, ratio=0.5)
 result = evaluate(train_G, test_edges, centrality="degree", similarity="rpr", alpha=0.25)
 print(result.auc_pr, result.random_baseline)
 ```
 
-See [examples/](examples/) for a full walkthrough and
-[docs/METHOD.md](docs/METHOD.md) for the precise formulas implemented.
+**Full usage guide — installation (CPU & GPU), every predictor and parameter,
+evaluation protocols, and all benchmark results: [docs/USAGE.md](docs/USAGE.md).**
+See [docs/METHOD.md](docs/METHOD.md) for the precise formulas implemented and
+[examples/](examples/) for runnable walkthroughs.
 
 On TGB's modern **tgbl-flight** benchmark (16.7k airports, 1M training
 routes, 2019–2022; 138.5M candidate pairs scored per predictor on an RTX
@@ -101,7 +104,10 @@ result = evaluate_matrix(
 ```
 
 Install the GPU extra with `pip install akanda-method[gpu]` (pulls in
-`cupy-cuda12x`; needs an NVIDIA GPU with CUDA 12). Notes:
+`cupy-cuda12x`; needs an NVIDIA GPU with CUDA 12). If your system has no CUDA
+toolkit — or an older CUDA ≤ 11 one — install the self-contained
+`nvidia-*-cu12` runtime wheels as described in
+[docs/USAGE.md](docs/USAGE.md#gpu-optional-nvidia-cuda-12). Notes:
 
 - `result.scores` is `None` in matrix mode — the per-pair dict would be
   O(N²); only the aggregate metrics are returned.
