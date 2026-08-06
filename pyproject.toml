@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "akanda-method"
-version = "0.1.0"
+version = "0.2.0"
 description = "The Akanda method: physics-inspired link prediction combining node centrality (mass) and inverse similarity (distance) via Newton's law of gravitation"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -35,6 +35,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
+gpu = ["cupy-cuda12x>=13"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

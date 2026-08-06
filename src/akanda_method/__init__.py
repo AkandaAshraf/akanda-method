@@ -25,8 +25,9 @@ from .evaluation import (
     holdout_split,
     temporal_split,
 )
+from .matrix import evaluate_matrix
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "akanda_score",
@@ -36,6 +37,7 @@ __all__ = [
     "temporal_split",
     "holdout_split",
     "evaluate",
+    "evaluate_matrix",
     "EvaluationResult",
     "__version__",
 ]

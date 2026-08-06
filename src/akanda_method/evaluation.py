@@ -19,7 +19,7 @@ from ._util import simple_graph
 
 @dataclass
 class EvaluationResult:
-    """Outcome of :func:`evaluate`.
+    """Outcome of :func:`evaluate` or :func:`evaluate_matrix`.
 
     Attributes
     ----------
@@ -34,8 +34,11 @@ class EvaluationResult:
         training graph.
     n_positives : int
         Candidate pairs that appear as test edges.
-    scores : dict
+    scores : dict or None
         Mapping ``(u, v) -> float`` model score for every candidate pair.
+        ``None`` when produced by :func:`evaluate_matrix` -- the
+        vectorized path never materialises the per-pair dict, which would
+        be O(N^2) in memory and defeat its purpose.
     """
 
     auc_pr: float

@@ -10,11 +10,10 @@ All matrix measures use dense numpy linear algebra (solves or ``pinv``,
 never a per-pair inversion); the paper's graphs are <= ~10k nodes.
 """
 
-import math
-
 import networkx as nx
 import numpy as np
 
+from . import _xp_core as _core
 from ._util import node_index, nonadjacent_pairs, simple_graph
 
 _EPS = 1e-12
@@ -81,14 +80,15 @@ def _adamic_adar(H, pairs):
     ``s = sum_{vk in Gamma(vi) & Gamma(vj)} 1 / log |Gamma(vk)|``.
 
     In a simple graph a common neighbour has degree >= 2, so the logarithm
-    is always positive.
+    is always positive. Computed via the dense kernel
+    ``S = M @ diag(1/log deg) @ M`` so that the dict API and
+    :func:`akanda_method.evaluate_matrix` share bit-identical floating
+    point (a per-pair Python sum accumulates in a different order and can
+    break exact score ties, perturbing AUC-PR in the ~1e-5 digits).
     """
-    out = {}
-    for u, v in pairs:
-        out[(u, v)] = float(
-            sum(1.0 / math.log(H.degree(k)) for k in set(H[u]) & set(H[v]))
-        )
-    return out
+    M, idx = _adjacency(H)
+    S = _core.aa_matrix(np, M)
+    return _from_matrix(S, idx, pairs)
 
 
 def _preferential_attachment(H, pairs):
@@ -114,13 +114,6 @@ def _from_matrix(S, idx, pairs):
     return {(u, v): float(S[idx[u], idx[v]]) for u, v in pairs}
 
 
-def _lambda_max(M):
-    """Largest eigenvalue of the (symmetric) adjacency matrix."""
-    if M.size == 0:
-        return 0.0
-    return float(np.linalg.eigvalsh(M)[-1])
-
-
 def _katz(H, pairs, beta=0.001):
     """Katz index, Eq. 10.
 
@@ -134,14 +127,7 @@ def _katz(H, pairs, beta=0.001):
         If ``beta >= 1 / lambda_max(M)`` (the series diverges).
     """
     M, idx = _adjacency(H)
-    lam = _lambda_max(M)
-    if lam > 0 and beta >= 1.0 / lam:
-        raise ValueError(
-            f"Katz beta={beta} must be < 1/lambda_max = {1.0 / lam:.6g}"
-        )
-    n = M.shape[0]
-    I = np.eye(n)
-    S = np.linalg.solve(I - beta * M, I) - I
+    S = _core.katz_matrix(np, M, beta)
     return _from_matrix(S, idx, pairs)
 
 
@@ -161,24 +147,27 @@ def _rpr(H, pairs, alpha=0.15):
     simply decays, which only affects a constant factor of the ranking).
     """
     M, idx = _adjacency(H)
-    n = M.shape[0]
-    if n == 0:
+    if M.shape[0] == 0:
         return {}
-    d = M.sum(axis=1)
-    P = np.divide(M, d[:, None], out=np.zeros_like(M), where=d[:, None] > 0)
-    X = np.linalg.solve(np.eye(n) - (1.0 - alpha) * P.T, alpha * np.eye(n))
-    # X[:, i] is the stationary vector rooted at node i, so
+    # X[:, i] of the solve is the stationary vector rooted at node i, so
     # rpr_i(j) + rpr_j(i) = X[j, i] + X[i, j].
-    S = X + X.T
+    S = _core.rpr_matrix(np, M, alpha)
     return _from_matrix(S, idx, pairs)
 
 
 def _laplacian_pinv(H):
     M, idx = _adjacency(H)
-    d = M.sum(axis=1)
-    L = np.diag(d) - M
-    Lp = np.linalg.pinv(L, hermitian=True)
+    Lp, d = _core.laplacian_pinv(np, M)
     return Lp, d, idx
+
+
+def _component_labels(H, idx):
+    """Integer connected-component label per node, in ``idx`` order."""
+    labels = np.empty(len(idx), dtype=np.intp)
+    for c, comp in enumerate(nx.connected_components(H)):
+        for v in comp:
+            labels[idx[v]] = c
+    return labels
 
 
 def _component_mask(H, idx):
@@ -189,10 +178,7 @@ def _component_mask(H, idx):
     pairs a spurious *finite* similarity even though their true commute
     time is infinite. The mask lets ACT/ACTN zero those pairs out.
     """
-    labels = np.empty(len(idx), dtype=np.intp)
-    for c, comp in enumerate(nx.connected_components(H)):
-        for v in comp:
-            labels[idx[v]] = c
+    labels = _component_labels(H, idx)
     return labels[:, None] == labels[None, :]
 
 
@@ -208,11 +194,7 @@ def _act(H, pairs):
     (the diagonal) also score 0.
     """
     Lp, _, idx = _laplacian_pinv(H)
-    diag = np.diag(Lp)
-    R = diag[:, None] + diag[None, :] - 2.0 * Lp
-    with np.errstate(divide="ignore"):
-        S = np.where(R > _EPS, 1.0 / np.where(R > _EPS, R, 1.0), 0.0)
-    S = np.where(_component_mask(H, idx), S, 0.0)
+    S = _core.act_matrix(np, Lp, _component_mask(H, idx))
     return _from_matrix(S, idx, pairs)
 
 
@@ -231,10 +213,7 @@ def _actn(H, pairs):
     score 0.
     """
     Lp, d, idx = _laplacian_pinv(H)
-    diag = np.diag(Lp)
-    denom = d[:, None] * (diag[:, None] - Lp) + d[None, :] * (diag[None, :] - Lp)
-    S = np.where(denom > _EPS, 1.0 / np.where(denom > _EPS, denom, 1.0), 0.0)
-    S = np.where(_component_mask(H, idx), S, 0.0)
+    S = _core.actn_matrix(np, Lp, d, _component_mask(H, idx))
     return _from_matrix(S, idx, pairs)
 
 
@@ -256,8 +235,7 @@ def _lpi(H, pairs, epsilon=0.01):
     """Local Path Index (LPI), Eq. 13: ``S = M^2 + epsilon * M^3``,
     ``epsilon in {0.01, 0.02}`` in the paper."""
     M, idx = _adjacency(H)
-    M2 = M @ M
-    S = M2 + epsilon * (M2 @ M)
+    S = _core.lpi_matrix(np, M, epsilon)
     return _from_matrix(S, idx, pairs)
 
 
@@ -270,24 +248,14 @@ def _lgi(H, pairs, theta=0.5):
     graph (``lambda1 = 0``) scores every pair 0.
     """
     M, idx = _adjacency(H)
-    n = M.shape[0]
-    lam1 = _lambda_max(M)
-    if lam1 <= _EPS:
-        return {p: 0.0 for p in pairs}
-    d = M.sum(axis=1)
-    K = np.linalg.solve(np.eye(n) - (theta / lam1) * M, np.eye(n))
-    binv = np.divide(1.0, d, out=np.zeros_like(d), where=d > 0)
-    S = binv[:, None] * K * binv[None, :]
+    S = _core.lgi_matrix(np, M, theta)
     return _from_matrix(S, idx, pairs)
 
 
 def _mfi(H, pairs):
     """Matrix Forest Index (MFI), Eq. 15: ``S = (I + L)^{-1}``."""
     M, idx = _adjacency(H)
-    n = M.shape[0]
-    d = M.sum(axis=1)
-    L = np.diag(d) - M
-    S = np.linalg.solve(np.eye(n) + L, np.eye(n))
+    S = _core.mfi_matrix(np, M)
     return _from_matrix(S, idx, pairs)
 
 

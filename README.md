@@ -75,6 +75,38 @@ print(result.auc_pr, result.random_baseline)
 See [examples/](examples/) for a full walkthrough and
 [docs/METHOD.md](docs/METHOD.md) for the precise formulas implemented.
 
+## GPU acceleration & large graphs
+
+`evaluate_matrix` is a fully vectorized drop-in for `evaluate` — identical
+protocol and AUC-PR (to ~1e-9 relative in float64), but computed with dense
+matrix algebra instead of per-pair dicts, optionally on a CUDA GPU via
+[CuPy](https://cupy.dev):
+
+```python
+from akanda_method import evaluate_matrix
+
+result = evaluate_matrix(
+    train_G, test_edges,
+    centrality="degree", similarity="rpr", alpha=0.25,
+    dtype="float32",   # "float64" (default) or "float32" (halves memory)
+    device="auto",     # "auto" (GPU if CuPy is available), "cpu", or "gpu"
+)
+```
+
+Install the GPU extra with `pip install akanda-method[gpu]` (pulls in
+`cupy-cuda12x`; needs an NVIDIA GPU with CUDA 12). Notes:
+
+- `result.scores` is `None` in matrix mode — the per-pair dict would be
+  O(N²); only the aggregate metrics are returned.
+- All heavy work (adjacency, similarity matrix, BFS distance matrix, score
+  matrix) stays on the chosen device; only the flattened candidate vectors
+  come back to the host for scikit-learn's AUC-PR.
+- Matrices are dense, so memory is the bound: peak usage is roughly
+  `5 · N² · itemsize` bytes. Practical guidance: up to **N ≈ 25k nodes** in
+  float32 on an 8 GB GPU (e.g. the 18k-node `tgbl-flight` graph in
+  [examples/tgbl_flight_demo.py](examples/tgbl_flight_demo.py) fits
+  comfortably); beyond that, subsample or use the dict API on selected pairs.
+
 ## What's included
 
 - **Centralities (mass):** degree (DC), closeness (CC), betweenness (BC)
