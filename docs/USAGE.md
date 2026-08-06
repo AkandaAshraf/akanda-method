@@ -268,6 +268,13 @@ matching the companion paper's finding that the best similarity measure is
 network-dependent (its wins were on friendship-style simulated graphs).
 Full table: [../benchmarks/gcn-augmentation-cora.md](../benchmarks/gcn-augmentation-cora.md).
 
+Follow-ups to both papers' stated future directions are also implemented and
+measured: validation-based threshold selection and a depth sweep
+([../benchmarks/gcn-future-directions.md](../benchmarks/gcn-future-directions.md)),
+and the optimal distance exponent of the gravity formula — on
+email-Eu-core the best order is **n = 4, not the physical n = 2**
+([../benchmarks/gravity-exponent.md](../benchmarks/gravity-exponent.md)).
+
 **Consistent pattern across all three datasets** — and it mirrors the paper's
 findings on data that did not exist when the paper was written: the
 gravitational combination improves Rooted PageRank and MFI substantially
