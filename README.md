@@ -75,6 +75,13 @@ print(result.auc_pr, result.random_baseline)
 See [examples/](examples/) for a full walkthrough and
 [docs/METHOD.md](docs/METHOD.md) for the precise formulas implemented.
 
+On TGB's modern **tgbl-flight** benchmark (16.7k airports, 1M training
+routes, 2019–2022; 138.5M candidate pairs scored per predictor on an RTX
+3070 in under a minute each), the gravitational combination `DC1*DC2*RPR0.25^2`
+is the best predictor at **31.7× the random baseline**, improving on standalone
+RPR (22.4×) — see [benchmarks/tgbl-flight.md](benchmarks/tgbl-flight.md) and
+[examples/tgbl_flight_demo.py](examples/tgbl_flight_demo.py).
+
 ## GPU acceleration & large graphs
 
 `evaluate_matrix` is a fully vectorized drop-in for `evaluate` — identical

@@ -24,3 +24,4 @@ Thumbs.db
 # Data & results (datasets are downloaded, not committed)
 data/
 results/
+benchmarks/*.json
