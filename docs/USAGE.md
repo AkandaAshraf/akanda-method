@@ -196,6 +196,8 @@ the dict API.
 All examples download their datasets automatically into `data/` (gitignored)
 and run from the repository root:
 
+Link prediction:
+
 ```bash
 python examples/karate_demo.py            # instant; Zachary's karate club
 python examples/email_eu_temporal_demo.py # ~1 min; 986-node email network (SNAP)
@@ -203,8 +205,25 @@ python examples/tgbl_flight_demo.py       # ~15 min GPU; 1.3 GB download; 16.7k 
 python examples/tgbl_flight_demo.py --sample 800 --device cpu   # quick CPU smoke run
 ```
 
-`tgbl_flight_demo.py` checkpoints each predictor's result to
-`benchmarks/*.json`, so an interrupted run resumes where it stopped.
+GCN augmentation (the companion paper, arXiv:1905.09087; these two
+additionally require PyTorch — `pip install torch`, or the CUDA build from
+[pytorch.org](https://pytorch.org) for GPU training):
+
+```bash
+python examples/gcn_augmentation_demo.py   # Katz/RPR/Graph-Gravity GCN variants on Cora
+python examples/gcn_future_directions.py   # validation threshold selection + depth sweep
+```
+
+Distance-exponent studies (Physica A §6's open question):
+
+```bash
+python examples/gravity_exponent_demo.py   # ~1 min; exponent sweep on email-Eu-core
+python examples/gravity_exponent_study.py  # six-dataset study (~1 h full, GPU for flight)
+```
+
+The long-running scripts (`tgbl_flight_demo`, `gcn_*`, `gravity_exponent_study`)
+checkpoint results to `benchmarks/*.json`, so an interrupted run resumes
+where it stopped.
 
 ## Results
 

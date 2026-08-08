@@ -184,6 +184,15 @@ toolkit — or an older CUDA ≤ 11 one — install the self-contained
   centrality × similarity pair — 50+ predictors
 - **Evaluation:** temporal splitting, AUC of the Precision–Recall curve,
   random-predictor baseline
+- **GCN augmentation** (the arXiv:1905.09087 companion paper): Katz-, RPR-
+  and Graph-Gravity-based graph representatives for graph convolutional
+  networks, with the paper's threshold preprocessing and its future
+  directions (validation-based threshold selection, depth sweeps) —
+  [examples/gcn_augmentation_demo.py](examples/gcn_augmentation_demo.py),
+  [examples/gcn_future_directions.py](examples/gcn_future_directions.py)
+- **Studies:** the six-dataset distance-exponent study answering the Physica
+  A paper's §6 open question —
+  [examples/gravity_exponent_study.py](examples/gravity_exponent_study.py)
 - **Papers:** the complete LaTeX sources of both the Physica A article and the
   COMPLEX NETWORKS 2017 conference paper, including all result tables and
   figures, in [docs/paper/](docs/paper/)
