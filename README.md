@@ -193,9 +193,9 @@ toolkit — or an older CUDA ≤ 11 one — install the self-contained
 - **Studies:** the six-dataset distance-exponent study answering the Physica
   A paper's §6 open question —
   [examples/gravity_exponent_study.py](examples/gravity_exponent_study.py)
-- **Papers:** the complete LaTeX sources of both the Physica A article and the
-  COMPLEX NETWORKS 2017 conference paper, including all result tables and
-  figures, in [docs/paper/](docs/paper/)
+- **Papers:** PDF copies of all three papers (the CC-BY published Physica A
+  article, the COMPLEX NETWORKS 2017 accepted manuscript, and the arXiv
+  companion paper) in [docs/paper/](docs/paper/)
 
 ## Reproducibility note
 

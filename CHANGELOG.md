@@ -26,4 +26,4 @@
   Physica A paper), 3 centralities, 12 similarity measures + shortest path,
   paper evaluation protocol (temporal split, AUC-PR, random baseline),
   karate-club example, 140 tests.
-- Complete LaTeX sources of both papers archived under `docs/paper/`.
+- PDF copies of the papers under `docs/paper/`.

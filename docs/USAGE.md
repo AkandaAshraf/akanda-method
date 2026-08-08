@@ -19,7 +19,7 @@ are to become connected. See [METHOD.md](METHOD.md) for the exact formulas.
 | **Conference paper** | A. Wahid-Ul-Ashraf, M. Budka, K. Musial-Gabrys, *Newton's gravitational law for link prediction in social networks*, **COMPLEX NETWORKS 2017**, Springer, pp. 93–104 — [DOI 10.1007/978-3-319-72150-7_8](https://doi.org/10.1007/978-3-319-72150-7_8) · [Springer chapter](https://link.springer.com/chapter/10.1007/978-3-319-72150-7_8) |
 | **Companion paper (GCN augmentation)** | A. Wahid-Ul-Ashraf, M. Budka, K. Musial, *Simulation and Augmentation of Social Networks for Building Deep Learning Models* — [arXiv:1905.09087](https://arxiv.org/abs/1905.09087). Uses the gravity similarity ("Graph Gravity", its Eq. 22) and Katz/RPR to augment the graph fed to a GCN, improving node-classification accuracy; reproduced on Cora in [examples/gcn_augmentation_demo.py](../examples/gcn_augmentation_demo.py) |
 | **Open-access repository copies** | Bournemouth University research repository: [eprints 30084](https://eprints.bournemouth.ac.uk/30084/), [eprints 32191](https://eprints.bournemouth.ac.uk/32191/) |
-| **LaTeX sources** | archived in this repository under [docs/paper/](paper/) (both papers, with all figures and result tables) |
+| **PDFs in this repository** | [docs/paper/](paper/) — the CC-BY published Physica A article, the COMPLEX NETWORKS 2017 accepted manuscript, and the arXiv companion paper |
 
 BibTeX entries are at the [end of this document](#citing).
 
