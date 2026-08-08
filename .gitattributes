@@ -1,0 +1,20 @@
+# Normalise text files to LF in the repository
+* text=auto
+
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.cff text eol=lf
+*.tex text eol=lf
+*.bib text eol=lf
+
+# Binary / do-not-touch assets (EPS can contain binary previews)
+*.eps binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.tif binary
+*.emf binary
+*.bst -text
+*.cls -text
+*.sty -text

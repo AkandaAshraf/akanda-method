@@ -14,9 +14,10 @@ venv/
 .coverage
 htmlcov/
 
-# Editors / OS
+# Editors / OS / assistants
 .idea/
 .vscode/
+.claude/
 *.swp
 Thumbs.db
 .DS_Store
