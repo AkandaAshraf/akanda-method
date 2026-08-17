@@ -17,7 +17,7 @@ are to become connected. See [METHOD.md](METHOD.md) for the exact formulas.
 |---|---|
 | **Journal paper** | A. Wahid-Ul-Ashraf, M. Budka, K. Musial, *How to predict social relationships — Physics-inspired approach to link prediction*, **Physica A** 523 (2019) 1110–1129 — [DOI 10.1016/j.physa.2019.04.246](https://doi.org/10.1016/j.physa.2019.04.246) · [open access (CC BY) at ScienceDirect](https://www.sciencedirect.com/science/article/pii/S0378437119306193) |
 | **Conference paper** | A. Wahid-Ul-Ashraf, M. Budka, K. Musial-Gabrys, *Newton's gravitational law for link prediction in social networks*, **COMPLEX NETWORKS 2017**, Springer, pp. 93–104 — [DOI 10.1007/978-3-319-72150-7_8](https://doi.org/10.1007/978-3-319-72150-7_8) · [Springer chapter](https://link.springer.com/chapter/10.1007/978-3-319-72150-7_8) |
-| **Companion paper (GCN augmentation)** | A. Wahid-Ul-Ashraf, M. Budka, K. Musial, *Simulation and Augmentation of Social Networks for Building Deep Learning Models* — [arXiv:1905.09087](https://arxiv.org/abs/1905.09087). Uses the gravity similarity ("Graph Gravity", its Eq. 22) and Katz/RPR to augment the graph fed to a GCN, improving node-classification accuracy; reproduced on Cora in [examples/gcn_augmentation_demo.py](../examples/gcn_augmentation_demo.py) |
+| **Companion paper (GNN augmentation)** | A. Wahid-Ul-Ashraf, M. Budka, K. Musial, *Simulation and Augmentation of Social Networks for Building Deep Learning Models* — [arXiv:1905.09087](https://arxiv.org/abs/1905.09087). Uses the gravity similarity ("Graph Gravity", its Eq. 22) and Katz/RPR to augment the graph fed to a graph neural network (a GCN), improving node-classification accuracy; reproduced on Cora in [examples/gcn_augmentation_demo.py](../examples/gcn_augmentation_demo.py), and packaged as [gnn-augment](https://github.com/AkandaAshraf/gnn-augment) |
 | **Open-access repository copies** | Bournemouth University research repository: [eprints 30084](https://eprints.bournemouth.ac.uk/30084/), [eprints 32191](https://eprints.bournemouth.ac.uk/32191/) |
 | **PDFs in this repository** | [docs/paper/](paper/) — the CC-BY published Physica A article, the COMPLEX NETWORKS 2017 accepted manuscript, and the arXiv companion paper |
 
@@ -268,9 +268,10 @@ unlinked pairs; "lift" = AUC-PR / random baseline). Full tables live in
 | DC1\*DC2\*CN² | 0.1175 | 25.6× | 24 |
 | DC1\*DC2\*1/sp² | 0.0611 | 13.3× | 44 |
 
-### GCN augmentation on Cora (companion paper, arXiv:1905.09087)
+### GNN (GCN) augmentation on Cora (companion paper, arXiv:1905.09087)
 
-Replacing the GCN's adjacency with an augmented node-similarity matrix
+Replacing the graph convolutional network (GCN, a graph neural network)
+adjacency with an augmented node-similarity matrix
 (paper §8.2/§9.1) on the Cora citation network — 2-layer Kipf–Welling GCN,
 10 random splits ([examples/gcn_augmentation_demo.py](../examples/gcn_augmentation_demo.py)):
 

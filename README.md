@@ -29,8 +29,11 @@ This is a reference implementation of the method introduced in:
 > Companion application: Wahid-Ul-Ashraf, Budka, Musial. *Simulation and
 > Augmentation of Social Networks for Building Deep Learning Models.*
 > [arXiv:1905.09087](https://arxiv.org/abs/1905.09087) — uses the gravity
-> similarity to augment graphs fed to GCNs (see
-> [examples/gcn_augmentation_demo.py](examples/gcn_augmentation_demo.py)).
+> similarity to augment graphs fed to graph neural networks (GNNs),
+> specifically the graph convolutional network (GCN); see
+> [examples/gcn_augmentation_demo.py](examples/gcn_augmentation_demo.py).
+> A packaged, sklearn-style classifier for this is
+> [gnn-augment](https://github.com/AkandaAshraf/gnn-augment).
 
 This work comes from the author's PhD research at Bournemouth University,
 supervised by the papers' co-authors **Marcin Budka** and **Katarzyna
@@ -54,11 +57,13 @@ Everything below was produced with this repository (full tables in
    fails to beat standalone Katz on every new dataset — exactly as
    Section 5.1.1 of the Physica A paper reported. Selective replication of
    this kind is stronger evidence than uniform improvement would be.
-4. **The GCN-augmentation companion paper works on real data**: on Cora,
-   the RPR-augmented graph representative significantly outperforms the
+4. **The graph-neural-network (GNN) augmentation companion paper works on
+   real data**: on Cora, feeding the graph convolutional network (GCN) the
+   RPR-augmented graph representative significantly outperforms the
    original GCN (0.8089 vs 0.8004, paired t(9) = 2.88, p < 0.05), and the
    paper's proposed validation-based threshold selection recovers the
-   optimal configuration automatically.
+   optimal configuration automatically. Packaged as
+   [gnn-augment](https://github.com/AkandaAshraf/gnn-augment).
 5. **The paper's conjecture about the distance exponent is confirmed: the
    optimal order is a per-network property, learnable from data.** The
    Physica A paper adopted n = 2 in `Score = DC·DC·sⁿ` by deliberate
@@ -184,12 +189,15 @@ toolkit — or an older CUDA ≤ 11 one — install the self-contained
   centrality × similarity pair — 50+ predictors
 - **Evaluation:** temporal splitting, AUC of the Precision–Recall curve,
   random-predictor baseline
-- **GCN augmentation** (the arXiv:1905.09087 companion paper): Katz-, RPR-
-  and Graph-Gravity-based graph representatives for graph convolutional
-  networks, with the paper's threshold preprocessing and its future
-  directions (validation-based threshold selection, depth sweeps) —
+- **GNN augmentation** (the arXiv:1905.09087 companion paper): Katz-, RPR-
+  and Graph-Gravity-based graph representatives for graph neural networks —
+  specifically the graph convolutional network (GCN) — with the paper's
+  threshold preprocessing and its future directions (validation-based
+  threshold selection, depth sweeps):
   [examples/gcn_augmentation_demo.py](examples/gcn_augmentation_demo.py),
-  [examples/gcn_future_directions.py](examples/gcn_future_directions.py)
+  [examples/gcn_future_directions.py](examples/gcn_future_directions.py).
+  Available as a standalone pip package,
+  [gnn-augment](https://github.com/AkandaAshraf/gnn-augment).
 - **Studies:** the six-dataset distance-exponent study answering the Physica
   A paper's §6 open question —
   [examples/gravity_exponent_study.py](examples/gravity_exponent_study.py)
